@@ -9,6 +9,7 @@ import LinksForm from "@/components/create/LinksForm";
 import ExperienceForm from "@/components/create/ExperienceForm";
 import ProjectsForm from "@/components/create/ProjectsForm";
 import SkillsForm from "@/components/create/SkillsForm";
+import PublishModal from "@/components/create/PublishModal";
 
 const emptyPortfolio: Portfolio = {
   name: "",
@@ -24,6 +25,7 @@ export default function CreatePage() {
   const [data, setData] = useState<Portfolio>(emptyPortfolio);
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showPublishModal, setShowPublishModal] = useState(false);
 
   const estimatedLength = useMemo(() => {
     try {
@@ -106,13 +108,37 @@ export default function CreatePage() {
         </span>
       </div>
 
-      <button
-        onClick={generate}
-        disabled={!isValid}
-        className="mt-4 w-full bg-neutral-900 dark:bg-neutral-100 text-white dark:text-black py-3 text-sm font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-      >
-        Generate Portfolio
-      </button>
+      <div className="mt-4 flex gap-3">
+        <button
+          onClick={generate}
+          disabled={!isValid}
+          className="flex-1 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-black py-3 text-sm font-medium hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          Generate Portfolio
+        </button>
+        <button
+          onClick={() => {
+            generate();
+            setShowPublishModal(true);
+          }}
+          disabled={!isValid}
+          className="flex-1 bg-emerald-600 text-white py-3 text-sm font-medium hover:bg-emerald-700 transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z" />
+          </svg>
+          Publish
+        </button>
+      </div>
 
       {generatedUrl && (
         <div className="mt-8 space-y-4">
@@ -140,6 +166,14 @@ export default function CreatePage() {
             View portfolio →
           </Link>
         </div>
+      )}
+
+      {generatedUrl && (
+        <PublishModal
+          isOpen={showPublishModal}
+          onClose={() => setShowPublishModal(false)}
+          portfolioUrl={generatedUrl}
+        />
       )}
     </section>
   );
