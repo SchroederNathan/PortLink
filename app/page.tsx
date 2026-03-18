@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { encode } from "@/lib/codec";
 import { demoPortfolios } from "@/lib/demo-data";
+import { templatePresets } from "@/lib/template-presets";
 
 function ArrowIcon() {
   return (
@@ -81,6 +82,61 @@ export default function Home() {
           <ArrowIcon />
           <span className="ml-1">Create your portfolio</span>
         </Link>
+      </div>
+
+      <div className="my-12">
+        <h2 className="mb-2 text-xl font-semibold tracking-tighter">
+          Start from a template
+        </h2>
+        <p className="mb-6 text-sm text-neutral-600 dark:text-neutral-400">
+          Pick a starter template, customize it, and generate your link in seconds.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {templatePresets.map((preset) => (
+            <Link
+              key={preset.id}
+              href={`/create?template=${preset.id}`}
+              className="group border border-neutral-200 dark:border-neutral-800 p-5 flex flex-col justify-between transition-all hover:border-neutral-400 dark:hover:border-neutral-600"
+            >
+              <div>
+                <p className="font-medium text-sm tracking-tight text-neutral-900 dark:text-neutral-100">
+                  {preset.label}
+                </p>
+                <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  {preset.description}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {preset.data.skills.slice(0, 4).map((skill) => (
+                    <span
+                      key={skill}
+                      className="text-xs px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                  {preset.data.skills.length > 4 && (
+                    <span className="text-xs px-2 py-0.5 text-neutral-500">
+                      +{preset.data.skills.length - 4}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="mt-4 flex items-center gap-1.5 text-sm text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-neutral-100 transition-colors">
+                <ArrowIcon />
+                <span>Use this template</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6">
+          <Link
+            href="/create"
+            className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          >
+            <ArrowIcon />
+            <span>Or start from scratch</span>
+          </Link>
+        </div>
       </div>
 
       <div className="my-8">

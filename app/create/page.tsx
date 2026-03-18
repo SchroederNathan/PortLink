@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import type { Portfolio } from "@/lib/types";
 import { encode } from "@/lib/codec";
+import { templatePresets } from "@/lib/template-presets";
 import BasicsForm from "@/components/create/BasicsForm";
 import LinksForm from "@/components/create/LinksForm";
 import ExperienceForm from "@/components/create/ExperienceForm";
@@ -20,10 +22,25 @@ const emptyPortfolio: Portfolio = {
   skills: [],
 };
 
-export default function CreatePage() {
-  const [data, setData] = useState<Portfolio>(emptyPortfolio);
+function getInitialData(templateId: string | null): Portfolio {
+  if (!templateId) return emptyPortfolio;
+  const preset = templatePresets.find((t) => t.id === templateId);
+  return preset ? { ...preset.data } : emptyPortfolio;
+}
+
+function CreateForm() {
+  const searchParams = useSearchParams();
+  const templateId = searchParams.get("template");
+  const [data, setData] = useState<Portfolio>(() => getInitialData(templateId));
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const preset = templatePresets.find((t) => t.id === templateId);
+    if (preset) {
+      setData({ ...preset.data });
+    }
+  }, [templateId]);
 
   const estimatedLength = useMemo(() => {
     try {
@@ -62,31 +79,29 @@ export default function CreatePage() {
   };
 
   return (
-    <section className="pb-20">
-      <nav className="-ml-[8px] mb-16 tracking-tight">
-        <div className="lg:sticky lg:top-20">
-          <div className="flex flex-row items-start relative px-0 pb-0 md:overflow-auto scroll-pr-6 md:relative">
-            <div className="flex flex-row space-x-0 pr-10">
-              <Link
-                href="/"
-                className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
-              >
-                home
-              </Link>
-              <Link
-                href="/create"
-                className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
-              >
-                create
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
-
+    <>
       <h1 className="mb-8 text-2xl font-semibold tracking-tighter">
         Create your portfolio
       </h1>
+
+      {templateId && templatePresets.find((t) => t.id === templateId) && (
+        <div className="mb-6 flex items-center justify-between border border-neutral-200 dark:border-neutral-800 px-4 py-3">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            Using the{" "}
+            <span className="font-medium text-neutral-900 dark:text-neutral-100">
+              {templatePresets.find((t) => t.id === templateId)!.label}
+            </span>{" "}
+            template. Replace the placeholder content with your own details.
+          </p>
+          <Link
+            href="/create"
+            className="shrink-0 ml-4 text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors underline underline-offset-2"
+          >
+            Clear
+          </Link>
+        </div>
+      )}
+
       <p className="mb-8 text-neutral-600 dark:text-neutral-400">
         Fill in your details below. Everything is encoded into the URL. Nothing is stored.
       </p>
@@ -141,6 +156,37 @@ export default function CreatePage() {
           </Link>
         </div>
       )}
+    </>
+  );
+}
+
+export default function CreatePage() {
+  return (
+    <section className="pb-20">
+      <nav className="-ml-[8px] mb-16 tracking-tight">
+        <div className="lg:sticky lg:top-20">
+          <div className="flex flex-row items-start relative px-0 pb-0 md:overflow-auto scroll-pr-6 md:relative">
+            <div className="flex flex-row space-x-0 pr-10">
+              <Link
+                href="/"
+                className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
+              >
+                home
+              </Link>
+              <Link
+                href="/create"
+                className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
+              >
+                create
+              </Link>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <Suspense>
+        <CreateForm />
+      </Suspense>
     </section>
   );
 }
